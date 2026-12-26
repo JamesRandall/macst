@@ -4,10 +4,31 @@
 
 use std::collections::HashMap;
 use std::fs::File;
-use std::os::unix::fs::FileExt;
 use std::sync::{Arc, Mutex};
 
 pub type Block = Arc<[u8]>;
+
+#[cfg(unix)]
+fn read_at(f: &File, out: &mut [u8], at: u64) -> std::io::Result<()> {
+    std::os::unix::fs::FileExt::read_exact_at(f, out, at)
+}
+#[cfg(unix)]
+fn write_at(f: &File, b: &[u8], at: u64) -> std::io::Result<()> {
+    std::os::unix::fs::FileExt::write_all_at(f, b, at)
+}
+// (In a browser, which hasn't got those.)
+#[cfg(not(unix))]
+fn read_at(mut f: &File, out: &mut [u8], at: u64) -> std::io::Result<()> {
+    use std::io::{Read, Seek, SeekFrom};
+    f.seek(SeekFrom::Start(at))?;
+    f.read_exact(out)
+}
+#[cfg(not(unix))]
+fn write_at(mut f: &File, b: &[u8], at: u64) -> std::io::Result<()> {
+    use std::io::{Seek, SeekFrom, Write};
+    f.seek(SeekFrom::Start(at))?;
+    f.write_all(b)
+}
 
 enum Source {
     Memory(Vec<u8>),
@@ -134,7 +155,7 @@ impl HardDisc {
                 s.originals.insert(*n, was.as_slice().into());
             }
             if let Source::File(f) = &s.source {
-                f.write_all_at(b, n * 512).map_err(|e| format!("“{}” couldn’t be written to: {e}.", self.name))?;
+                write_at(f, b, n * 512).map_err(|e| format!("“{}” couldn’t be written to: {e}.", self.name))?;
             }
             s.written.insert(*n, b.clone());
         }
@@ -164,7 +185,7 @@ impl Shared {
                 }
             }
             Source::File(f) => {
-                let _ = f.read_exact_at(out, n * 512);
+                let _ = read_at(f, out, n * 512);
             }
         }
     }
