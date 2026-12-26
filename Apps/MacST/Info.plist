@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>MacST</string>
+    <key>CFBundleIdentifier</key><string>com.accidentalfish.macst</string>
+    <key>CFBundleName</key><string>MacST</string>
+    <key>CFBundleDisplayName</key><string>MacST</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.entertainment</string>
+    <key>LSSupportsGameMode</key><true/>
+    <key>GCSupportsControllerUserInteraction</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHumanReadableCopyright</key><string>Free under the GPL. The built-in ROM is EmuTOS, by the EmuTOS development team, under the GPL too.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>MacST Save State</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Owner</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macst.state</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>ST Floppy Image</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macst.st</string><string>com.accidentalfish.macst.msa</string><string>com.accidentalfish.macst.stx</string><string>com.accidentalfish.macst.dim</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>ST Hard Disc Image</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macst.hd</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>TOS ROM</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>None</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macst.rom</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>ST Archive</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macst.lha</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>68000 Source</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.assembly-source</string><string>com.accidentalfish.macst.asm</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>ST Program</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>None</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macst.program</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Compressed File</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>None</string>
+            <key>LSItemContentTypes</key><array><string>public.zip-archive</string><string>org.gnu.gnu-zip-archive</string></array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.state</string>
+            <key>UTTypeDescription</key><string>MacST Save State</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>macststate</string></array></dict>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.st</string>
+            <key>UTTypeDescription</key><string>ST Floppy Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>st</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.msa</string>
+            <key>UTTypeDescription</key><string>Magic Shadow Archiver Floppy Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>msa</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.stx</string>
+            <key>UTTypeDescription</key><string>Pasti Floppy Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>stx</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.dim</string>
+            <key>UTTypeDescription</key><string>FastCopy Floppy Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>dim</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.hd</string>
+            <key>UTTypeDescription</key><string>ST Hard Disc Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>hd</string><string>ahd</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.rom</string>
+            <key>UTTypeDescription</key><string>ROM Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>rom</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.program</string>
+            <key>UTTypeDescription</key><string>ST Program</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>prg</string><string>tos</string><string>ttp</string><string>app</string><string>gtp</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.lha</string>
+            <key>UTTypeDescription</key><string>LHA Archive</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>lha</string><string>lzh</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macst.asm</string>
+            <key>UTTypeDescription</key><string>Assembly Source</string>
+            <key>UTTypeConformsTo</key><array><string>public.plain-text</string></array>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>asm</string></array></dict>
+        </dict>
+    </array>
+</dict>
+</plist>

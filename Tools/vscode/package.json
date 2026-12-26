@@ -1,0 +1,60 @@
+{
+  "name": "macst-debug",
+  "displayName": "MacST: ST debugger",
+  "description": "Debug 68000 programs on MacST, an ST emulator: breakpoints in your source, stepping forwards and backwards, registers, memory, disassembly and watchpoints.",
+  "version": "0.1.0",
+  "publisher": "AcornPlayground",
+  "license": "GPL-3.0-or-later",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Debuggers"],
+  "keywords": ["atari-st", "68000", "m68k", "assembly", "emulator"],
+  "main": "./extension.js",
+  "activationEvents": ["onDebugResolve:macst", "onDebugDynamicConfigurations:macst"],
+  "contributes": {
+    "configuration": {
+      "title": "MacST",
+      "properties": {
+        "macst.server": {
+          "type": "string",
+          "default": "",
+          "description": "Where macst-mcp is. Leave it empty to use the one in MacST, wherever the app is."
+        }
+      }
+    },
+    "languages": [{ "id": "m68k", "aliases": ["68000 Assembly"], "extensions": [".s", ".asm", ".i", ".68k"] }],
+    "breakpoints": [{ "language": "asm" }, { "language": "m68k" }, { "language": "motorola68k" }, { "language": "asm-m68k" }, { "language": "asm-collection" }, { "language": "plaintext" }],
+    "debuggers": [
+      {
+        "type": "macst",
+        "label": "MacST",
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": { "type": "string", "description": "What to run: 68000 source (assembled by MacST, with its lines and labels), or an ST program, floppy or saved state." },
+              "symbols": { "type": "string", "description": "A file to take names from, when the program isn’t source: an ST program with symbols in, or a list of names and addresses." },
+              "disc": { "type": "string", "description": "A floppy to put in with the program." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop at the program's first instruction, if it's source." },
+              "window": { "type": "boolean", "default": true, "description": "Run in the MacST window. Otherwise on a hidden ST." },
+              "machine": { "type": "object", "description": "The machine to run it on, such as { \"model\": \"1040ste\", \"memory\": 4096 }." }
+            }
+          },
+          "attach": {
+            "properties": {
+              "symbols": { "type": "string", "description": "A symbol file to take names from." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop as soon as it's attached." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "macst", "request": "launch", "name": "Run on MacST", "program": "${workspaceFolder}/main.s" }
+        ],
+        "configurationSnippets": [
+          { "label": "MacST: Run a program", "body": { "type": "macst", "request": "launch", "name": "Run on MacST", "program": "^\"\\${workspaceFolder}/${1:main.s}\"" } },
+          { "label": "MacST: Run a disc, with symbols", "body": { "type": "macst", "request": "launch", "name": "Run the disc on MacST", "program": "^\"\\${workspaceFolder}/${1:dist/game.st}\"", "symbols": "^\"\\${workspaceFolder}/${2:build/game}\"" } },
+          { "label": "MacST: Attach to the ST in the window", "body": { "type": "macst", "request": "attach", "name": "Attach to MacST" } }
+        ]
+      }
+    ]
+  }
+}

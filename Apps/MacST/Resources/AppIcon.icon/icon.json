@@ -1,0 +1,16 @@
+{
+  "fill" : { "linear-gradient" : [ "srgb:0.96000,0.95000,0.92000,1.00000", "srgb:0.76000,0.74000,0.70000,1.00000" ] },
+  "groups" : [
+    {
+      "layers" : [ { "image-name" : "label.png", "name" : "label" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    },
+    {
+      "layers" : [ { "image-name" : "disc.png", "name" : "disc" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.6 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

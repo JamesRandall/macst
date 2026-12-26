@@ -1,0 +1,5 @@
+module CST {
+    header "st.h"
+    link "st"
+    export *
+}
