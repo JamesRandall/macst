@@ -10,10 +10,10 @@
 #   NOTARISE=0 scripts/release.sh VERSION   no credentials: a universal build and disk
 #                                           image, signed with SIGN_IDENTITY (default ad hoc)
 #
-# Needs APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, CSC_NAME (the
-# Developer ID Application identity) and REPO (the GitHub repository, as
-# owner/name), in the environment or an env file: .env.local, or the one
-# MACST_ENV_FILE names.
+# Needs APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID and CSC_NAME (the
+# Developer ID Application identity), in the environment or an env file: the one
+# MACST_ENV_FILE names, .env.local, or the .env.local in the folder above.
+# REPO (the GitHub repository, as owner/name) is where origin is, unless it's set.
 #
 # The Sparkle signing key lives in the login keychain under the account
 # "macst"; create it once with:
@@ -28,11 +28,13 @@ PUBLISH=
 [ "$2" = "--publish" ] && PUBLISH=1
 
 ENV_FILE=${MACST_ENV_FILE:-.env.local}
+[ -f "$ENV_FILE" ] || ENV_FILE=../.env.local
 if [ -f "$ENV_FILE" ]; then
     set -a
     case "$ENV_FILE" in /*) . "$ENV_FILE" ;; *) . "./$ENV_FILE" ;; esac
     set +a
 fi
+[ -n "$REPO" ] || REPO=$(git remote get-url origin 2>/dev/null | sed -E 's#^.*[:/]([^/]+/[^/]+)$#\1#; s#\.git$##')
 if [ "$NOTARISE" = "0" ]; then
     [ -z "$PUBLISH" ] || { echo "release: only notarised builds are published" >&2; exit 2; }
     IDENTITY=${SIGN_IDENTITY:--}
