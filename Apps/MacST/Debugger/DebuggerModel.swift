@@ -200,6 +200,13 @@ final class DebuggerModel {
         machine.pause()
         run(command) { [self] _ in refresh(follow: true) }
     }
+    /// F7 and ⇧F7 can each set off the other's button, and F5 ⇧F5's, so for a key it's whether Shift's down that counts. A click's what was clicked.
+    private static func shifted(_ key: Int) -> Bool? {
+        guard let e = NSApp.currentEvent, e.type == .keyDown, Int(e.keyCode) == key else { return nil }
+        return e.modifierFlags.contains(.shift)
+    }
+    func f7(back: Bool) { if Self.shifted(98) ?? back { goBack("back") } else { step("into") } }
+    func shiftF5() { if Self.shifted(96) ?? true { goBack("reverse_continue") } }
 
     /// Puts an address at the top, or so many instructions down.
     func look(at a: UInt32, below n: Int = 0) {

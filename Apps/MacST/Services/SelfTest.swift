@@ -56,6 +56,21 @@ enum SelfTest {
         w.close()
     }
 
+    /// A state from further on is somewhere to go at once, not time to wait for.
+    private static func loadsLaterStates(_ h: EmulatorHost) async {
+        let hz = UInt64(h.published.hz)
+        guard let (late, then) = try? h.ask({ s -> (Data, UInt64) in
+            let early = s.saveState(), end = s.now + 5 * hz
+            while s.now < end { _ = s.run(clocks: hz / 50) }
+            let late = (s.saveState(), s.now)
+            try s.loadState(early)
+            return late
+        }) else { return check("keeps a state from further on", false) }
+        await wait(0.3)
+        try? h.ask { try $0.loadState(late) }
+        check("goes on at once from a later state", await until(1) { h.published.now > then + hz / 5 }, "\((Double(h.published.now) - Double(then)) / Double(hz)) s on")
+    }
+
     static func start() {
         Task {
             await run()
@@ -115,11 +130,11 @@ enum SelfTest {
     """
 
     /// A key, by way of the menus and the window, as from the keyboard.
-    private static func send(_ code: Int, _ character: Int, to id: Windows.ID, down: Bool = true) {
+    private static func send(_ code: Int, _ character: Int, shift: Bool = false, to id: Windows.ID, down: Bool = true, queued: Bool = false) {
         guard let w = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id.rawValue) == true && $0.isVisible }) else { return check("there's a window for the key", false, id.rawValue) }
         if !w.isKeyWindow { w.makeKeyAndOrderFront(nil) }
         let c = String(UnicodeScalar(UInt32(character))!)
-        if let e = NSEvent.keyEvent(with: down ? .keyDown : .keyUp, location: .zero, modifierFlags: .function, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, characters: c, charactersIgnoringModifiers: c, isARepeat: false, keyCode: UInt16(code)) { NSApp.sendEvent(e) }
+        if let e = NSEvent.keyEvent(with: down ? .keyDown : .keyUp, location: .zero, modifierFlags: shift ? [.function, .shift] : .function, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, characters: c, charactersIgnoringModifiers: c, isARepeat: false, keyCode: UInt16(code)) { if queued { NSApp.postEvent(e, atStart: false) } else { NSApp.sendEvent(e) } }
     }
     private static let functionKeys = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109]
     /// All that aren't the Mac's own belong to the ST.
@@ -317,6 +332,7 @@ enum SelfTest {
         guard let h = m.host else { return }
         check("starts a program", await until(20) { screen().contains("Hello!") }, "\(Int(Double(h.published.now) / h.published.hz)) s of its time; \(screen().suffix(80))")
         check("at the right speed", await until(4) { abs(h.published.speed - 1) < 0.05 }, "\(h.published.speed)")
+        await loadsLaterStates(h)
         for (code, c) in [(4, "h"), (34, "i")] as [(UInt16, String)] { keys.keyDown(code, characters: c, plain: c); await wait(0.07); keys.keyUp(code); await wait(0.07) }
         keys.keyDown(36, characters: "\r", plain: "\r"); await wait(0.07); keys.keyUp(36)
         check("the keyboard types", await until(3) { screen().contains("Said hi") }, screen().suffix(60).description)
@@ -415,16 +431,20 @@ enum SelfTest {
         let pc = d.pc
         d.step("into")
         check("steps", await until(2) { m.paused && d.pc != pc }, hexa(d.pc))
+        let next = d.pc
         await wait(0.3)
         d.goBack("back")
         check("steps back", await until(2) { d.pc == pc }, "\(hexa(d.pc)) and \(hexa(pc))")
         Windows.open(.debugger)
         await wait(0.7)
-        send(98, NSF7FunctionKey, to: .debugger)
-        check("F7 steps in the Debugger's window", await until(2) { m.paused && d.pc != pc }, hexa(d.pc))
+        // By their keys, which only differ by Shift, queued as the keyboard's are. (Not with the screen locked, when the app can't come to the front.)
+        NSApp.activate()
         await wait(0.3)
-        d.goBack("back")
-        _ = await until(2) { d.pc == pc }
+        send(98, NSF7FunctionKey, to: .debugger, queued: true)
+        check("F7 steps into", await until(2) { m.paused && d.pc == next }, "\(hexa(d.pc)) and \(hexa(next)), \(NSApp.isActive ? "in front" : "not in front")")
+        await wait(0.3)
+        send(98, NSF7FunctionKey, shift: true, to: .debugger, queued: true)
+        check("and ⇧F7 back", await until(2) { m.paused && d.pc == pc }, "\(hexa(d.pc)) and \(hexa(pc))")
         await wait(0.3)
         let frame = m.host?.published.now ?? 0
         send(101, NSF9FunctionKey, to: .debugger)
