@@ -1,3 +1,8 @@
+## 0.1.1 — December 2026
+
+- An AI agent, or an editor, that goes before it’s been answered no longer ends the app.
+- In the debugger, F7 always steps forwards and ⇧F7 always steps back. macOS could take one for the other.
+
 ## 0.1 — December 2026
 
 - Seven STs, from the 520ST to the Mega STE, clock for clock, with the colour monitor or the mono one.
