@@ -111,6 +111,8 @@ public final class AgentSocketServer: @unchecked Sendable {
     }
 
     public func start() throws {
+        // Writing to an agent that's gone is an error, and not the end of us.
+        signal(SIGPIPE, SIG_IGN)
         // A stale socket from a crashed run is replaced; a live one is not.
         if let fd = AgentSocket.connect(path) {
             close(fd)
