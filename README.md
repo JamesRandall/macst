@@ -22,8 +22,6 @@ Atari's STs, from the 520ST to the Mega STE, for your Mac: a native app in Swift
 - MIDI and the serial port don't go anywhere, so MIDI Maze is a lonely business.
 - IPF images of copy-protected discs aren't read. STX ones are.
 
-It's been tested with EmuTOS and the programs that come with it. Atari's TOS, and commercial games, haven't been tried yet.
-
 ## Building
 
 It needs macOS 26, Xcode 26 or later and Rust.
