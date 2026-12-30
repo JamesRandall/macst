@@ -66,3 +66,11 @@ MACST_SELFTEST=/tmp/test build/MacST.app/Contents/MacOS/MacST    # results.txt, 
 The processor's own cases, in `core/tests/cpu.rs`, only run if `SST_DIR` and `MUSASHI_DIR` say where they are.
 
 MacST is under the GPL. So is EmuTOS, which is by the EmuTOS development team: its licence is in [Licences](Licences/EmuTOS.txt), and its source is [with its releases](https://sourceforge.net/projects/emutos/files/emutos/1.4/).
+
+## Licensing
+
+This project is publicly distributed under the GNU General Public License, version 3 or later.
+
+James Randall, as copyright holder, retains the right to distribute and license his original code under alternative terms, including incorporation into proprietary commercial products published under the Playable Things brand.
+
+Third-party components remain subject to their respective licences. This statement does not alter the rights granted to recipients under the GNU General Public License.
