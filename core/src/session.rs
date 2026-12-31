@@ -1091,6 +1091,7 @@ impl Session {
             Some("blank") => {
                 let mut d = blank(a, self.st.config.floppies[n] == 2 && flag(a, "highDensity"))?;
                 d.name = a["label"].as_str().unwrap_or("Blank").into();
+                self.save_floppies()?;
                 self.st.insert(n, Some(Arc::new(d)));
             }
             Some("protect") => {
