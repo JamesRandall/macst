@@ -1,6 +1,6 @@
 # MacST
 
-Atari's STs, from the 520ST to the Mega STE, for your Mac: a native app in Swift, around an emulator in Rust.
+Atari's STs, from the 520ST to the Mega STE, for the Mac and Linux: a native app for each in Swift (SwiftUI and Metal, or GTK 4 and libadwaita), around an emulator in Rust.
 
 ![The welcome screen](docs/welcome.jpg)
 
@@ -31,6 +31,17 @@ scripts/build-app.sh          # build/MacST.app
 DEV=1 scripts/build-app.sh    # quicker to build, a little slower to run
 ```
 
+### On Linux
+
+MacST is a GNOME app on Linux, with the same core, library, debugger and agent tools. Releases have a `.deb` for Ubuntu and Debian (26.04's libraries or later) and a `.tar.xz` with an installer for others, for Intel and Arm. To build it you need Swift 6.2, Rust, GTK 4 and libadwaita:
+
+```sh
+scripts/linux-deps.sh         # what it builds against
+scripts/install-linux.sh      # builds it, and installs it in ~/.local
+```
+
+Shortcuts use Alt where this page has ⌘, as Ctrl is the ST's. [docs/linux.md](docs/linux.md) has the rest.
+
 ## Keys and mouse
 
 Alternate is Option, and Delete is Forward Delete. Help is Page Up, Undo is Page Down or End, and Insert is Help. Click the picture to give the ST the mouse, and press ⌃⌘M to get it back; or, in Settings, have the ST's pointer follow the Mac's. ⌘J makes the cursor keys a joystick, and game controllers just work. ⌘K configures the machine.
@@ -50,7 +61,8 @@ claude mcp add macst -- /Applications/MacST.app/Contents/MacOS/macst-mcp --attac
 | `core` | The emulator, debugger, assembler and file formats. No clocks, threads or windows: the same input always gives the same result |
 | `ffi`, `Apps/STKit` | The core for C, and that for Swift |
 | `cli` | `macst-cli`, for scripts: runs things, takes pictures, looks in discs, assembles |
-| `Apps/MacST` | The app |
+| `Apps/MacST` | The app; its Linux interface is in `Linux/` |
+| `Apps/System` | The libraries it uses on Linux |
 | `Tools/STAgent`, `Tools/macst-mcp` | The MCP server and debug adapter |
 | `resources/programs` | The included programs |
 

@@ -1,6 +1,8 @@
-import STKit
 import Foundation
+import STKit
+#if os(macOS)
 import QuartzCore
+#endif
 
 /// Runs the ST on its own thread. Everything else talks to it with
 /// `send` and `ask`, whose closures run there between frames, and reads
@@ -56,22 +58,28 @@ final class EmulatorHost: @unchecked Sendable {
 
     var published: Published { condition.lock(); defer { condition.unlock() }; return state }
 
-    func send(_ body: @escaping (ST) -> Void) {
+    /// Says whether there's anybody to hear: not once it's been switched off.
+    @discardableResult func send(_ body: @escaping (ST) -> Void) -> Bool {
         condition.lock()
+        defer { condition.unlock() }
+        guard !ended else { return false }
         commands.append(body)
         condition.signal()
-        condition.unlock()
+        return true
     }
+    private static let off = STError("The ST’s been switched off.")
     /// Waits for the answer: not from the emulation thread.
     func ask<T>(_ body: @escaping (ST) throws -> T) throws -> T {
         let done = DispatchSemaphore(value: 0)
         var r: Result<T, Error>!
-        send { s in r = Result { try body(s) }; done.signal() }
+        guard send({ s in r = Result { try body(s) }; done.signal() }) else { throw Self.off }
         done.wait()
         return try r.get()
     }
     func answer<T: Sendable>(_ body: @escaping @Sendable (ST) throws -> T) async throws -> T {
-        try await withCheckedThrowingContinuation { c in send { s in c.resume(with: Result { try body(s) }) } }
+        try await withCheckedThrowingContinuation { c in
+            if !send({ s in c.resume(with: Result { try body(s) }) }) { c.resume(throwing: Self.off) }
+        }
     }
 
     var isPaused: Bool {
@@ -106,13 +114,13 @@ final class EmulatorHost: @unchecked Sendable {
     func advance(seconds: Double, input: Held?) -> [String: Any]? {
         let done = DispatchSemaphore(value: 0)
         var why: [String: Any]?
-        send { [self] s in
+        let sent = send { [self] s in
             condition.lock()
             agentInput = input
             agentRun = (Double(s.now) / s.hz + seconds, { why = $0; done.signal() })
             condition.unlock()
         }
-        done.wait()
+        if sent { done.wait() }
         return why
     }
 
@@ -155,8 +163,16 @@ final class EmulatorHost: @unchecked Sendable {
             if !todo.isEmpty { last = s.now }
             if stop {
                 save(s)
-                condition.lock(); ended = true; condition.broadcast(); condition.unlock()
-                return
+                // Whoever asked while it was finishing gets an answer; and after that, nobody can ask.
+                while true {
+                    condition.lock()
+                    let late = commands
+                    commands.removeAll()
+                    if late.isEmpty { ended = true; condition.broadcast() }
+                    condition.unlock()
+                    if late.isEmpty { return finishAgentRun(nil) }
+                    for c in late { c(s) }
+                }
             }
             if still {
                 if !todo.isEmpty { publish(s, fresh: true) }
@@ -184,7 +200,9 @@ final class EmulatorHost: @unchecked Sendable {
             // (Nobody wants to watch the system start each time they try a program. But not for ever, as it may have crashed.)
             if !lights.contains(.starting) { startingSince = 0 } else if startingSince == 0 { startingSince = t }
             if lights.contains(.typing) || startingSince > 0 && t - startingSince < 12 || hurryDiscs && !lights.isDisjoint(with: .floppies) { hurryUntil = t + 0.05 }
-            let hurrying = t < hurryUntil && recorder == nil
+            // (Not while a key's held: a tap would last long enough there to repeat.)
+            let noKeys = pressed.keys.isEmpty
+            let hurrying = t < hurryUntil && recorder == nil && noKeys
             let fast = limitless || hurrying
 
             let n = s.takeAudio(&sound)

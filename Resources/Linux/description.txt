@@ -1,0 +1,5 @@
+Description: Atari ST emulator
+ MacST emulates Atari's STs, from the 520ST to the Mega STE, with floppies,
+ hard discs, a mouse and a printer. EmuTOS, a free ROM, is built in. It has a
+ game library, save states and rewind, a debugger that steps backwards, and
+ an MCP server for AI agents (macst-mcp).

@@ -95,13 +95,23 @@ public final class HeadlessMachine: AgentMachine, @unchecked Sendable {
 
 public enum AgentPaths {
     public static var supportDirectory: String {
-        ProcessInfo.processInfo.environment["MACST_SUPPORT"] ?? NSHomeDirectory() + "/Library/Application Support/MacST"
+        let e = ProcessInfo.processInfo.environment
+        if let u = e["MACST_SUPPORT"] { return u }
+        #if os(Linux)
+        // The XDG data folder's.
+        return (e["XDG_DATA_HOME"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? NSHomeDirectory() + "/.local/share") + "/MacST"
+        #else
+        return NSHomeDirectory() + "/Library/Application Support/MacST"
+        #endif
     }
 
     /// The ROM that's built in, beside this program in the app or in the source tree; and the user's own.
     public static func roms() throws -> ROMLibrary {
         let exe = (Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])).resolvingSymlinksInPath()
         var places = [exe.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Resources/roms")]
+        #if os(Linux)
+        places.append(exe.deletingLastPathComponent().appendingPathComponent("share/roms"))
+        #endif
         var up = exe.deletingLastPathComponent()
         for _ in 0..<8 {
             places.append(up.appendingPathComponent("resources/roms"))

@@ -4,31 +4,13 @@ import SwiftUI
 // The ROMs window: a drop zone that finds TOSes in whatever lands on it, what it
 // found, and the ROMs there are. (After MacArch's.)
 
-/// Adding ROMs, and what came of it.
-@MainActor
-@Observable
-final class ROMAdder {
-    static let shared = ROMAdder()
-    private(set) var report: ROMLibrary.Report?
-    private(set) var adding = false
-    private(set) var times = 0
-
-    @discardableResult
-    func add(_ urls: [URL]) async -> ROMLibrary.Report {
-        adding = true
-        let r = await Task.detached(priority: .userInitiated) { AppSettings.roms.add(urls) }.value
-        (adding, report) = (false, r)
-        times += 1
-        AppSettings.shared.romsNumber += 1
-        return r
-    }
+extension ROMAdder {
     func choose() async {
         let p = NSOpenPanel()
         (p.canChooseDirectories, p.canChooseFiles, p.allowsMultipleSelection, p.prompt) = (true, true, true, "Add")
         p.message = "Choose TOS ROMs, folders of them, or ZIP or LHA archives"
         if p.runModal() == .OK { await add(p.urls) }
     }
-    func clear() { report = nil }
 }
 
 /// Drop ROM files, folders or archives here (or choose them).

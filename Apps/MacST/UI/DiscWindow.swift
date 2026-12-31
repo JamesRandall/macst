@@ -202,7 +202,7 @@ struct DiscWindow: View {
     }
     private func openImage() {
         let p = NSOpenPanel()
-        (p.allowedContentTypes, p.message) = (Machine.types(Machine.discTypes + Machine.hardDiscTypes + ["img"]), "Choose a floppy or hard disc image to look into")
+        (p.allowedContentTypes, p.message) = (Platform.types(Machine.discTypes + Machine.hardDiscTypes + ["img"]), "Choose a floppy or hard disc image to look into")
         guard p.runModal() == .OK, let u = p.url else { return }
         if !images.contains(u) { images.append(u) }
         source = .image(u, partition: 0)

@@ -221,7 +221,7 @@ struct GameLibraryView: View {
         let p = NSOpenPanel()
         p.canChooseDirectories = true
         p.allowsMultipleSelection = true
-        p.allowedContentTypes = (Machine.types(Machine.gameTypes)) + [.folder, .data]
+        p.allowedContentTypes = (Platform.types(Machine.gameTypes)) + [.folder, .data]
         p.message = "Choose discs or programs, or folders of them"
         if p.runModal() == .OK { add(p.urls) }
     }

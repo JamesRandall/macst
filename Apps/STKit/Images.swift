@@ -1,3 +1,4 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -43,3 +44,4 @@ extension Picture {
         return c.makeImage()
     }
 }
+#endif

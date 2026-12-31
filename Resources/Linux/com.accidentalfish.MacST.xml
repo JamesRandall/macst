@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The files MacST opens, for the desktop's file manager. (LHA’s, ZIP’s and gzip’s types are the desktop’s own already.) -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-macst-state">
+    <comment>MacST save state</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.macststate"/>
+  </mime-type>
+  <mime-type type="application/x-macst-disc">
+    <comment>ST floppy image</comment>
+    <generic-icon name="media-floppy"/>
+    <glob pattern="*.st"/>
+    <glob pattern="*.msa"/>
+    <glob pattern="*.stx"/>
+    <glob pattern="*.dim"/>
+  </mime-type>
+  <mime-type type="application/x-macst-harddisc">
+    <comment>ST hard disc image</comment>
+    <generic-icon name="drive-harddisk"/>
+    <glob pattern="*.hd"/>
+    <glob pattern="*.ahd"/>
+  </mime-type>
+  <mime-type type="application/x-macst-program">
+    <comment>ST program</comment>
+    <generic-icon name="application-x-executable"/>
+    <glob pattern="*.prg"/>
+    <glob pattern="*.tos"/>
+    <glob pattern="*.ttp"/>
+    <glob pattern="*.app"/>
+    <glob pattern="*.gtp"/>
+  </mime-type>
+  <mime-type type="text/x-m68k-source">
+    <comment>68000 source</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.s"/>
+    <glob pattern="*.asm"/>
+  </mime-type>
+</mime-info>

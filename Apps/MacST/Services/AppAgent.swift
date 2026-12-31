@@ -1,7 +1,7 @@
 import Foundation
+import Observation
 import STAgent
 import STKit
-import SwiftUI
 
 /// What agents have done here.
 @MainActor @Observable
@@ -106,7 +106,7 @@ final class AppAgent: AgentMachine, ToolProvider, @unchecked Sendable {
             try m.fit(m.setup.changed(by: a))
             guard m.switchOn() != nil else { throw STError(m.error ?? "The ST couldn’t be switched on.") }
         } }
-        return try use { Box(try $0.command("machine")) }.value
+        return try use { STKit.Box(try $0.command("machine")) }.value
     }
     var roms: ROMLibrary { AppSettings.roms }
     var setup: MachineSetup { DispatchQueue.main.sync { MainActor.assumeIsolated { Machine.shared.setup } } }

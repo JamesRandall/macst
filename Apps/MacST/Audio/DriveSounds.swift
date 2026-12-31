@@ -1,4 +1,9 @@
+#if os(macOS)
 import AVFoundation
+#else
+import CSDL3
+import Foundation
+#endif
 
 /// The noises a floppy drive makes: its motor, and its head stepping. (MAME's recordings, which are CC0.)
 /// Used on the emulation thread.
@@ -13,16 +18,31 @@ final class DriveSounds {
     init?() {
         guard let f = AppSettings.resource("DriveSounds") else { return nil }
         func load(_ n: String) -> [Float]? {
-            guard let a = try? AVAudioFile(forReading: f.appendingPathComponent("35_\(n).wav")), let b = AVAudioPCMBuffer(pcmFormat: a.processingFormat, frameCapacity: AVAudioFrameCount(a.length)),
-                  (try? a.read(into: b)) != nil, let p = b.floatChannelData?[0] else { return nil }
-            let n = Int(b.frameLength), r = a.processingFormat.sampleRate / AudioOutput.rate
-            return (0..<Int(Double(n - 1) / r)).map { i in
+            guard let (p, rate) = Self.samples(f.appendingPathComponent("35_\(n).wav")), p.count > 1 else { return nil }
+            let r = rate / AudioOutput.rate
+            return (0..<Int(Double(p.count - 1) / r)).map { i in
                 let x = Double(i) * r, k = Int(x), t = Float(x - Double(k))
                 return p[k] * (1 - t) + p[k + 1] * t
             }
         }
         guard let a = load("spin_start_loaded"), let b = load("spin_loaded"), let c = load("spin_end"), let d = load("step_1_1") else { return nil }
         (start, turn, end, step) = (a, b, c, d)
+    }
+
+    /// A recording's, and how many a second.
+    private static func samples(_ u: URL) -> ([Float], Double)? {
+        #if os(macOS)
+        guard let a = try? AVAudioFile(forReading: u), let b = AVAudioPCMBuffer(pcmFormat: a.processingFormat, frameCapacity: AVAudioFrameCount(a.length)),
+              (try? a.read(into: b)) != nil, let p = b.floatChannelData?[0] else { return nil }
+        return (Array(UnsafeBufferPointer(start: p, count: Int(b.frameLength))), a.processingFormat.sampleRate)
+        #else
+        var from = SDL_AudioSpec(), data: UnsafeMutablePointer<UInt8>?, length: UInt32 = 0, made: UnsafeMutablePointer<UInt8>?, n: Int32 = 0
+        guard SDL_LoadWAV(u.path, &from, &data, &length) else { return nil }
+        defer { SDL_free(data); SDL_free(made) }
+        var to = SDL_AudioSpec(format: SDL_AUDIO_F32, channels: 1, freq: from.freq)
+        guard SDL_ConvertAudioSamples(&from, data, Int32(length), &to, &made, &n), let made else { return nil }
+        return (UnsafeRawBufferPointer(start: made, count: Int(n)).withMemoryRebound(to: Float.self) { Array($0) }, Double(from.freq))
+        #endif
     }
 
     /// Mixes the noise of what the drives have just done into some sound: left, right, left, right.

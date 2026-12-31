@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.accidentalfish.MacST</id>
+  <name>MacST</name>
+  <summary>An Atari ST emulator</summary>
+  <developer id="com.jamesdrandall">
+    <name>James Randall</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <url type="homepage">https://github.com/JamesRandall/macst</url>
+  <url type="bugtracker">https://github.com/JamesRandall/macst/issues</url>
+  <launchable type="desktop-id">com.accidentalfish.MacST.desktop</launchable>
+  <description>
+    <p>
+      Atari's STs, from the 520ST to the Mega STE, with the memory, drives,
+      processor and monitor you like. EmuTOS, a free ROM, is built in. It
+      comes with programs of its own, and runs the discs you own.
+    </p>
+    <ul>
+      <li>Floppies, hard discs, archives and programs that start themselves, and discs you can look in</li>
+      <li>A game library, save states, rewind, screenshots and movies</li>
+      <li>A debugger that steps backwards, and windows that look inside the chips</li>
+      <li>Tools for AI agents to work the ST you're watching</li>
+    </ul>
+  </description>
+  <categories>
+    <category>Game</category>
+    <category>Emulator</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>macst</binary>
+    <mediatype>application/x-macst-disc</mediatype>
+    <mediatype>application/x-macst-harddisc</mediatype>
+    <mediatype>application/x-macst-program</mediatype>
+  </provides>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>gamepad</control>
+  </supports>
+</component>

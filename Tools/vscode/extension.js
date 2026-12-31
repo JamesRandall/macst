@@ -12,6 +12,11 @@ const bundleID = "com.accidentalfish.macst";
 function findServer() {
   const set = vscode.workspace.getConfiguration("macst").get("server");
   if (set) return Promise.resolve(set);
+  if (process.platform === "linux") {
+    const places = [path.join(process.env.HOME || "", ".local/bin"), ...(process.env.PATH || "").split(path.delimiter), "/usr/bin"];
+    const found = places.map((p) => path.join(p, "macst-mcp")).find((p) => fs.existsSync(p));
+    return found ? Promise.resolve(found) : Promise.reject(new Error("MacST isn't installed. Install it, or set the server setting to where macst-mcp is."));
+  }
   return new Promise((resolve, reject) => {
     execFile("mdfind", [`kMDItemCFBundleIdentifier == "${bundleID}"`], (error, out) => {
       const apps = ["/Applications/MacST.app", ...(out || "").split("\n").filter(Boolean)];

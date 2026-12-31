@@ -186,7 +186,15 @@ public final class ROMLibrary: @unchecked Sendable {
     /// Into the Trash.
     public func remove(_ r: ROM) throws {
         guard !r.isBuiltIn else { return }
+        #if os(Linux)
+        try Self.trash(r.url)
+        #else
         try FileManager.default.trashItem(at: r.url, resultingItemURL: nil)
+        #endif
         reload()
     }
+    #if os(Linux)
+    /// The app says how: Foundation doesn't know where the Trash is here.
+    nonisolated(unsafe) public static var trash: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
+    #endif
 }

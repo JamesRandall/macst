@@ -1,6 +1,6 @@
-import STKit
 import Foundation
-import SwiftUI
+import Observation
+import STKit
 
 /// What Settings remembers.
 @MainActor @Observable
@@ -10,7 +10,11 @@ final class AppSettings {
     nonisolated static let selfTestFolder: URL? = ProcessInfo.processInfo.environment["MACST_SELFTEST"].map { URL(fileURLWithPath: $0) }
     nonisolated static var isSelfTest: Bool { selfTestFolder != nil }
     nonisolated(unsafe) static let store: UserDefaults = {
+        #if os(Linux)
+        guard isSelfTest else { return KeptDefaults(suiteName: nil)! }
+        #else
         guard isSelfTest else { return .standard }
+        #endif
         let d = UserDefaults(suiteName: "com.accidentalfish.macst.selftest")!
         d.removePersistentDomain(forName: "com.accidentalfish.macst.selftest")
         return d
@@ -90,9 +94,21 @@ final class AppSettings {
 
     /// In the app, or the source tree's when run with `swift run`.
     nonisolated static func resource(_ name: String) -> URL? {
+        #if os(Linux)
+        return Files.shared(name, source: "resources/" + name) ?? Files.shared(name, source: "Apps/MacST/Resources/" + name)
+        #else
         if let u = Bundle.main.resourceURL?.appendingPathComponent(name), FileManager.default.fileExists(atPath: u.path) { return u }
         let top = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../").standardized
         return ["resources/\(name)", "Apps/MacST/Resources/\(name)"].map { top.appendingPathComponent($0) }.first { FileManager.default.fileExists(atPath: $0.path) }
+        #endif
+    }
+    /// It came with the app, so it isn't to be written to.
+    nonisolated static func isOurs(_ u: URL) -> Bool {
+        #if os(Linux)
+        return Files.installed.map { u.path.hasPrefix($0.path) } ?? false
+        #else
+        return u.path.hasPrefix(Bundle.main.bundlePath)
+        #endif
     }
     nonisolated static let roms = ROMLibrary(folder: folder("ROMs"), builtIn: resource("roms") ?? folder)
     /// Goes up when the ROMs change.

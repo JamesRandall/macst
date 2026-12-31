@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=MacST
+GenericName=Atari ST Emulator
+Comment=Atari’s STs, from the 520ST to the Mega STE: discs, a library and a debugger
+Exec=@EXEC@ %U
+Icon=com.accidentalfish.MacST
+Terminal=false
+StartupNotify=true
+Categories=Game;Emulator;
+Keywords=Atari;ST;STE;Mega;TOS;GEM;Emulator;68000;
+MimeType=application/x-macst-state;application/x-macst-disc;application/x-macst-harddisc;application/x-macst-program;application/x-lha;application/zip;application/gzip;text/x-m68k-source;
