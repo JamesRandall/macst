@@ -43,6 +43,7 @@ enum SettingsWindow {
         return PreferencesPage {
             PreferencesGroup {
                 ComboRow("When \(App.name) opens, show", items: all.map(\.title), selected: all.firstIndex(of: LaunchScreen.preference) ?? 0) { AppSettings.store.set(all[$0].rawValue, forKey: LaunchScreen.key) }
+                Updates.row()
             }
             PreferencesGroup(title: "Discs") {
                 toggle("Hurry while loading", "Everything goes as fast as the computer can manage while a floppy’s turning. For the authentic wait, leave it off.", \.hurryLoading) { m.optionsChanged() }
